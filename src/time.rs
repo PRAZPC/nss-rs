@@ -255,13 +255,13 @@ mod test {
         init();
         let base = get_base();
         let t = Time::try_from(PRTime::MIN + base.prtime);
-        #[cfg(windows)]
-        assert_eq!(t, Err(crate::err::Error::TimeTravel));
-        #[cfg(not(windows))]
-        {
-            let d = Duration::from_micros(PRTime::MIN.unsigned_abs());
-            assert_eq!(t, Ok(Time::from(base.instant.checked_sub(d).unwrap())));
-        }
+        let d = Duration::from_micros(PRTime::MIN.unsigned_abs());
+        let expected = base
+            .instant
+            .checked_sub(d)
+            .map(Time::from)
+            .ok_or(crate::err::Error::TimeTravel);
+        assert_eq!(t, expected);
     }
 
     #[test]
